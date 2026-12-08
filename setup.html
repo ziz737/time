@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04222b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<title>إعدادات العرض | توقيت الحصص</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:radial-gradient(1200px 700px at 50% -15%,#14667c,#0c4653 42%,#04222b);color:#e9f5f8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .box{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:28px;width:min(480px,94vw);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .box h1{font-size:20px;color:#ffe08a;margin-bottom:.4em;text-align:center}
+  .box p{color:#9fc3cd;font-size:13px;margin-bottom:1em;text-align:center}
+  .field{margin-bottom:1em}
+  .field label{display:block;font-size:13px;font-weight:700;color:#bcd6dd;margin-bottom:.4em}
+  .field input{width:100%;font-family:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:.65em .8em;outline:none;direction:ltr}
+  .field input:focus{border-color:#f4c95d}
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:12px;padding:.65em 1.2em;font-size:15px;width:100%;min-height:48px;margin-top:.5em}
+  .btn-gold{background:linear-gradient(180deg,#ffe08a,#d4a24e);color:#4a3405}
+  .btn-ghost{background:rgba(255,255,255,.07);color:#cfe4ea;border:1px solid rgba(255,255,255,.13);text-decoration:none;display:flex;align-items:center;justify-content:center}
+  .err{color:#ff9d8a;font-size:13px;font-weight:700;min-height:1.4em;margin-top:.4em;text-align:center}
+  .ok{color:#c6f36b;font-size:13px;font-weight:700;min-height:1.4em;margin-top:.4em;text-align:center}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="title">إعدادات العرض</h1>
+  <div id="lockView">
+    <p>أدخل كلمة مرور الإدارة لفتح الإعداد</p>
+    <form id="form">
+      <div class="field"><label for="pass">كلمة المرور</label><input type="password" id="pass" autocomplete="current-password"></div>
+      <div class="err" id="err"></div>
+      <button type="submit" class="btn btn-gold">فتح الإعداد</button>
+    </form>
+    <a href="index.html" class="btn btn-ghost">العودة للشاشة</a>
+  </div>
+  <div id="editView" style="display:none">
+    <div class="field">
+      <label for="url">رابط السيرفر — مثال: ibnka.is-best.net/time أو https://alhoody.com/time</label>
+      <input type="text" id="url" placeholder="https://alhoody.com/time" dir="ltr">
+    </div>
+    <div class="ok" id="okMsg"></div>
+    <div class="err" id="err2"></div>
+    <button class="btn btn-gold" id="saveUrl">حفظ رابط السيرفر</button>
+    <button class="btn btn-gold" id="testBtn" style="background:rgba(255,255,255,.07);color:#cfe4ea;border:1px solid rgba(255,255,255,.13)">فحص الاتصال</button>
+    <a href="index.html" class="btn btn-ghost">العودة للشاشة</a>
+  </div>
+</div>
+<script>
+(function(){
+  function hashPwd(s){ let h=5381; s=String(s); for(let i=0;i<s.length;i++){ h=((h<<5)+h)+s.charCodeAt(i); h|=0; } return 'h'+(h>>>0).toString(16); }
+  function normalizeServerBase(v){ var s=String(v||'').trim(); if(!s) return ''; s=s.split(/[?#]/)[0]; s=s.replace(/\/(save-config\.php|schedule-config\.json|index\.html|admin\.html|setup\.html|sw\.js|manifest\.json).*$/i,''); s=s.replace(/\/+$/,''); return s; }
+  function getBase(){ try{ return normalizeServerBase(localStorage.getItem('ksa-server-base')||''); }catch(e){return '';} }
+  function sUrl(path){ const b=getBase(); return b? b+'/'+String(path).replace(/^\//,'') : path; }
+  function candidateBases(v){ var s=normalizeServerBase(v); if(!s) return ['']; if(/^https?:\/\//i.test(s)) return [s]; return ['https://'+s,'http://'+s]; }
+  /* حل تحدي AES لبعض الاستضافات (ibnka) — انظر index.html */
+  function gfMul(a,b){ var p=0; for(var i=0;i<8;i++){ if(b&1) p^=a; var hi=a&0x80; a=(a<<1)&0xff; if(hi) a^=0x1b; b>>=1; } return p; }
+  function gfInv(a){ if(!a) return 0; for(var x=1;x<256;x++){ if(gfMul(a,x)===1) return x; } return 0; }
+  function aesSboxByte(x){ var inv=gfInv(x); function rot(v,n){ return ((v<<n)|(v>>(8-n)))&0xff; } return (inv ^ rot(inv,1) ^ rot(inv,2) ^ rot(inv,3) ^ rot(inv,4) ^ 0x63) & 0xff; }
+  var AES_SBOX=null, AES_INV=null;
+  function aesTables(){ if(AES_SBOX) return; AES_SBOX=[]; AES_INV=new Array(256); for(var i=0;i<256;i++){ var s=aesSboxByte(i); AES_SBOX[i]=s; AES_INV[s]=i; } }
+  function aesExpandKey(key){ aesTables(); var w=[]; for(var i=0;i<16;i++) w[i]=key[i]; var rcon=[0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36]; var temp=[0,0,0,0];
+    for(var i=16;i<176;i+=4){ for(var j=0;j<4;j++) temp[j]=w[i-4+j]; if(i%16===0){ var t=temp[0]; temp[0]=AES_SBOX[temp[1]]^rcon[(i/16)-1]; temp[1]=AES_SBOX[temp[2]]; temp[2]=AES_SBOX[temp[3]]; temp[3]=AES_SBOX[t]; } for(var j2=0;j2<4;j2++) w[i+j2]=w[i-16+j2]^temp[j2]; } return w; }
+  function aesDecryptBlock(inp,w){ var s=new Array(16); for(var i=0;i<16;i++) s[i]=inp[i];
+    function addRK(round){ for(var k=0;k<16;k++) s[k]^=w[round*16+k]; }
+    function invShift(){ var t=s.slice(); for(var r=1;r<4;r++) for(var c=0;c<4;c++) s[r+4*c]=t[r+4*((c-r+4)%4)]; }
+    function invSub(){ for(var k=0;k<16;k++) s[k]=AES_INV[s[k]]; }
+    function invMix(){ for(var c=0;c<4;c++){ var i0=4*c; var a0=s[i0],a1=s[i0+1],a2=s[i0+2],a3=s[i0+3]; s[i0]=gfMul(a0,14)^gfMul(a1,11)^gfMul(a2,13)^gfMul(a3,9); s[i0+1]=gfMul(a0,9)^gfMul(a1,14)^gfMul(a2,11)^gfMul(a3,13); s[i0+2]=gfMul(a0,13)^gfMul(a1,9)^gfMul(a2,14)^gfMul(a3,11); s[i0+3]=gfMul(a0,11)^gfMul(a1,13)^gfMul(a2,9)^gfMul(a3,14); } }
+    addRK(10); for(var round=9;round>=1;round--){ invShift(); invSub(); addRK(round); invMix(); } invShift(); invSub(); addRK(0); return s; }
+  function hexToBytes(h){ var out=[]; for(var i=0;i+1<h.length;i+=2) out.push(parseInt(h.substr(i,2),16)); return out; }
+  function bytesToHex(bs){ return bs.map(function(x){ return ('0'+(x&0xff).toString(16)).slice(-2); }).join(''); }
+  function solveAesChallenge(text){ try {
+    var ma=text.match(/var a=toNumbers\("([0-9a-fA-F]+)"\)/); var mb=text.match(/b=toNumbers\("([0-9a-fA-F]+)"\)/); var mc=text.match(/c=toNumbers\("([0-9a-fA-F]+)"\)/);
+    if(!ma||!mb||!mc) return null;
+    var key=hexToBytes(ma[1]), iv=hexToBytes(mb[1]), data=hexToBytes(mc[1]);
+    if(key.length!==16||iv.length!==16||!data.length||data.length%16) return null;
+    var w=aesExpandKey(key), out=[], prev=iv;
+    for(var off=0;off<data.length;off+=16){ var block=data.slice(off,off+16); var dec=aesDecryptBlock(block,w); for(var i=0;i<16;i++) out.push(dec[i]^prev[i]); prev=block; }
+    return bytesToHex(out);
+  } catch(e){ return null; } }
+  async function nativeHttpResponse(url, options){
+    try {
+      if (!window.Capacitor || typeof window.Capacitor.nativePromise !== 'function') return null;
+      if (!/^https?:\/\//i.test(url)) return null;
+      var hdrs = {};
+      try { if (options && options.headers) { new Headers(options.headers).forEach(function(v,k){ hdrs[k]=v; }); } } catch(e){}
+      var extra = (options && options._extraHeaders) || {};
+      Object.keys(extra).forEach(function(k){ hdrs[k]=extra[k]; });
+      if (!hdrs['User-Agent'] && navigator.userAgent) hdrs['User-Agent'] = navigator.userAgent;
+      var resp = await window.Capacitor.nativePromise('CapacitorHttp','request',{ url:url, method:((options&&options.method)||'GET').toUpperCase(), data:(options?options.body:undefined), headers:hdrs });
+      if (!resp || typeof resp.status !== 'number') return null;
+      var text = typeof resp.data === 'string' ? resp.data : JSON.stringify(resp.data);
+      return { status: resp.status, text: text, headers: resp.headers || {} };
+    } catch(e){ return null; }
+  }
+  function toNativeResponse(nr){
+    try { return new Response(nr.text, { status: nr.status, headers: nr.headers }); }
+    catch(e){ return { ok: nr.status>=200&&nr.status<300, status: nr.status, text: async function(){ return nr.text; }, json: async function(){ return JSON.parse(nr.text); }, clone: function(){ return this; } }; }
+  }
+  async function serverFetch(url, options){
+    options = options || {};
+    var native1 = await nativeHttpResponse(url, options);
+    var challengeText = '';
+    if (native1){
+      if (native1.text.indexOf('slowAES.decrypt') >= 0) challengeText = native1.text;
+      else if (native1.status !== 403) return toNativeResponse(native1);
+      // 403 (حجب بصمة OkHttp) أو تحدٍ: تابع عبر مسار WebView
+    }
+    var tok = challengeText ? solveAesChallenge(challengeText) : null;
+    var webResp = null;
+    try {
+      webResp = await fetch(url, options);
+      if (!tok){
+        var wt = '';
+        try { wt = await webResp.clone().text(); } catch(e){}
+        if (wt.indexOf('slowAES.decrypt') >= 0) tok = solveAesChallenge(wt);
+      }
+    } catch(e){}
+    if (tok){
+      try { if (window.Capacitor && window.Capacitor.nativePromise) await window.Capacitor.nativePromise('CapacitorCookies','setCookie',{url:url, key:'__test', value:tok, path:'/'}); } catch(e){}
+      var u2 = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'i=1';
+      try {
+        var r2 = await fetch(u2, options);
+        var t2 = '';
+        try { t2 = await r2.clone().text(); } catch(e){}
+        if (t2.indexOf('slowAES.decrypt') < 0) return r2;
+      } catch(e){}
+      var o2 = Object.assign({}, options); o2._extraHeaders = {'Cookie':'__test='+tok};
+      var native2 = await nativeHttpResponse(u2, o2);
+      if (native2) return toNativeResponse(native2);
+    }
+    if (webResp) return webResp;
+    if (native1) return toNativeResponse(native1);
+    return await fetch(url, options);
+  }
+  function fetchJson(url){ return serverFetch(url,{cache:'no-store',mode:'cors'}).then(async function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+  function tryBase(base){
+    // get_config أولًا (يعمل حتى على نسخ الخادم القديمة بلا ping)، ثم ping، ثم الثابت
+    return fetchJson(base+'/save-config.php?action=get_config&t='+Date.now())
+      .then(function(g){
+        if(g&&g.data&&g.data.schedules) return {base:base, data:g.data, via:'php'};
+        return fetchJson(base+'/save-config.php?action=ping&t='+Date.now()).then(function(j){
+          if(j&&j.success) return {base:base, data:null, via:'php'};
+          throw new Error('no-data');
+        });
+      })
+      .catch(function(err){
+        return fetchJson(base+'/save-config.php?action=ping&t='+Date.now()).then(function(j){
+          if(j&&j.success) return {base:base, data:null, via:'php'};
+          throw err;
+        }).catch(function(){
+          return fetchJson(base+'/schedule-config.json?t='+Date.now()).then(function(d){
+            if(d&&d.schedules) return {base:base, data:d, via:'static'};
+            throw new Error('no-data');
+          });
+        });
+      });
+  }
+  function tryCandidates(v){
+    var cands=candidateBases(v);
+    var p=Promise.reject(new Error('empty'));
+    cands.forEach(function(b){ p=p.catch(function(){ return tryBase(b); }); });
+    return p;
+  }
+  var form=document.getElementById('form'), pass=document.getElementById('pass'), err=document.getElementById('err');
+  var lockView=document.getElementById('lockView'), editView=document.getElementById('editView');
+  var urlInput=document.getElementById('url'), okMsg=document.getElementById('okMsg'), err2=document.getElementById('err2');
+  var serverHash='', loading=true;
+  function showEdit(){
+    lockView.style.display='none';
+    editView.style.display='block';
+    urlInput.value=getBase();
+  }
+  function loadServerHash(){
+    serverFetch(sUrl('save-config.php?action=get_config')+'&t='+Date.now(), {cache:'no-store'})
+      .then(r=>r.ok?r.json():null).then(j=>{ var d=j&&j.data?j.data:null; serverHash=(d&&typeof d.adminPassword==='string')?d.adminPassword:''; loading=false; })
+      .catch(()=>{ loading=false; });
+  }
+  loadServerHash();
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var ok = serverHash ? (hashPwd(pass.value)===serverHash) : (pass.value==='1234');
+    if (ok){ showEdit(); pass.value=''; } else { err.textContent='كلمة المرور غير صحيحة.'; pass.value=''; pass.focus(); }
+  });
+  document.getElementById('saveUrl').addEventListener('click', function(){
+    var raw=urlInput.value.trim();
+    if (!normalizeServerBase(raw)){
+      try{ localStorage.setItem('ksa-server-base',''); }catch(e){}
+      urlInput.value='';
+      okMsg.textContent='تم مسح الرابط — سيقرأ من نفس النطاق.';
+      err2.textContent='';
+      return;
+    }
+    okMsg.textContent='جارٍ التحقق من الرابط...'; err2.textContent='';
+    tryCandidates(raw).then(function(res){
+      try{ localStorage.setItem('ksa-server-base', res.base); }catch(e){}
+      urlInput.value=res.base;
+      if(res.data && typeof res.data.adminPassword==='string') serverHash=res.data.adminPassword;
+      okMsg.textContent = res.via==='static' ? 'تم حفظ الرابط — المصدر ثابت (قراءة فقط).' : 'تم حفظ الرابط — الشاشة تقرأ منه الآن.';
+      err2.textContent='';
+    }).catch(function(e){
+      okMsg.textContent='';
+      err2.textContent='تعذر الاتصال بهذا الرابط — لم يُحفظ. تحقق من الرابط والملفات. ('+(e&&e.message?e.message:e)+')';
+    });
+  });
+  document.getElementById('testBtn').addEventListener('click', function(){
+    var v=urlInput.value.trim();
+    if (!normalizeServerBase(v)){ err2.textContent='أدخل الرابط أولًا.'; okMsg.textContent=''; return; }
+    okMsg.textContent='جارٍ الفحص...'; err2.textContent='';
+    tryCandidates(v)
+      .then(function(res){
+        urlInput.value=res.base;
+        if(res.data&&res.data.schedules){ okMsg.textContent='الاتصال ناجح ✓ — البيانات موجودة.'; err2.textContent=''; }
+        else { okMsg.textContent='الاتصال ناجح ✓ — الخادم موجود، لا بيانات بعد.'; err2.textContent=''; }
+      })
+      .catch(function(e){ okMsg.textContent=''; err2.textContent='تعذر الاتصال — تحقق من الرابط والإنترنت. ('+(e&&e.message?e.message:e)+')'; });
+  });
+})();
+</script>
+</body>
+</html>

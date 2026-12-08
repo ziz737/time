@@ -1,0 +1,63 @@
+{
+  "schoolName": "متوسطة ابن كثير ببريدة",
+  "principalName": "وليد بن سعد المانع",
+  "academicYear": "1448هـ",
+  "mode": "winter",
+  "version": 3,
+  "updatedAt": "2026-11-06T00:00:00.000Z",
+  "schedules": {
+    "winter": [
+      { "id": 1, "name": "الطابور الصباحي", "short": "الطابور", "icon": "assembly", "startM": 450, "endM": 465, "type": "assembly" },
+      { "id": 2, "name": "الحصة الأولى", "short": "الحصة الأولى", "icon": "book", "startM": 465, "endM": 510, "type": "class" },
+      { "id": 3, "name": "الحصة الثانية", "short": "الحصة الثانية", "icon": "book", "startM": 510, "endM": 555, "type": "class" },
+      { "id": 4, "name": "الحصة الثالثة", "short": "الحصة الثالثة", "icon": "book", "startM": 555, "endM": 600, "type": "class" },
+      { "id": 5, "name": "الفسحة", "short": "الفسحة", "icon": "coffee", "startM": 600, "endM": 615, "type": "break" },
+      { "id": 6, "name": "الحصة الرابعة", "short": "الحصة الرابعة", "icon": "book", "startM": 615, "endM": 660, "type": "class" },
+      { "id": 7, "name": "الحصة الخامسة", "short": "الحصة الخامسة", "icon": "book", "startM": 660, "endM": 705, "type": "class" },
+      { "id": 8, "name": "الحصة السادسة", "short": "الحصة السادسة", "icon": "book", "startM": 705, "endM": 745, "type": "class" },
+      { "id": 9, "name": "الحصة السابعة", "short": "الحصة السابعة", "icon": "book", "startM": 745, "endM": 780, "type": "class" },
+      { "id": 10, "name": "صلاة الظهر", "short": "صلاة الظهر", "icon": "mosque", "startM": 780, "endM": 795, "type": "prayer" }
+    ],
+    "summer": [
+      { "id": 1, "name": "الطابور الصباحي", "short": "الطابور", "icon": "assembly", "startM": 405, "endM": 420, "type": "assembly" },
+      { "id": 2, "name": "الحصة الأولى", "short": "الحصة الأولى", "icon": "book", "startM": 420, "endM": 460, "type": "class" },
+      { "id": 3, "name": "الحصة الثانية", "short": "الحصة الثانية", "icon": "book", "startM": 460, "endM": 500, "type": "class" },
+      { "id": 4, "name": "الحصة الثالثة", "short": "الحصة الثالثة", "icon": "book", "startM": 500, "endM": 540, "type": "class" },
+      { "id": 5, "name": "الفسحة", "short": "الفسحة", "icon": "coffee", "startM": 540, "endM": 555, "type": "break" },
+      { "id": 6, "name": "الحصة الرابعة", "short": "الحصة الرابعة", "icon": "book", "startM": 555, "endM": 595, "type": "class" },
+      { "id": 7, "name": "الحصة الخامسة", "short": "الحصة الخامسة", "icon": "book", "startM": 595, "endM": 635, "type": "class" },
+      { "id": 8, "name": "الحصة السادسة", "short": "الحصة السادسة", "icon": "book", "startM": 635, "endM": 675, "type": "class" },
+      { "id": 9, "name": "الحصة السابعة", "short": "الحصة السابعة", "icon": "book", "startM": 675, "endM": 715, "type": "class" },
+      { "id": 10, "name": "صلاة الظهر", "short": "صلاة الظهر", "icon": "mosque", "startM": 715, "endM": 725, "type": "prayer" }
+    ],
+    "ramadan": [
+      { "id": 1, "name": "الطابور الصباحي", "short": "الطابور", "icon": "assembly", "startM": 540, "endM": 550, "type": "assembly" },
+      { "id": 2, "name": "الحصة الأولى", "short": "الحصة الأولى", "icon": "book", "startM": 550, "endM": 580, "type": "class" },
+      { "id": 3, "name": "الحصة الثانية", "short": "الحصة الثانية", "icon": "book", "startM": 580, "endM": 610, "type": "class" },
+      { "id": 4, "name": "الحصة الثالثة", "short": "الحصة الثالثة", "icon": "book", "startM": 610, "endM": 640, "type": "class" },
+      { "id": 5, "name": "الفسحة", "short": "الفسحة", "icon": "coffee", "startM": 640, "endM": 650, "type": "break" },
+      { "id": 6, "name": "الحصة الرابعة", "short": "الحصة الرابعة", "icon": "book", "startM": 650, "endM": 680, "type": "class" },
+      { "id": 7, "name": "الحصة الخامسة", "short": "الحصة الخامسة", "icon": "book", "startM": 680, "endM": 710, "type": "class" },
+      { "id": 8, "name": "الحصة السادسة", "short": "الحصة السادسة", "icon": "book", "startM": 710, "endM": 740, "type": "class" },
+      { "id": 9, "name": "الحصة السابعة", "short": "الحصة السابعة", "icon": "book", "startM": 740, "endM": 770, "type": "class" },
+      { "id": 10, "name": "صلاة الظهر", "short": "صلاة الظهر", "icon": "mosque", "startM": 770, "endM": 780, "type": "prayer" }
+    ]
+  },
+  "classes": [
+    { "id": "1A", "name": "أول أ", "teacher": "" },
+    { "id": "1B", "name": "أول ب", "teacher": "" },
+    { "id": "2A", "name": "ثاني أ", "teacher": "" },
+    { "id": "2B", "name": "ثاني ب", "teacher": "" },
+    { "id": "3A", "name": "ثالث أ", "teacher": "" },
+    { "id": "3B", "name": "ثالث ب", "teacher": "" }
+  ],
+  "weeklySchedule": {
+    "1A": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] },
+    "1B": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] },
+    "2A": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] },
+    "2B": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] },
+    "3A": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] },
+    "3B": { "sun": ["", "", "", "", "", "", ""], "mon": ["", "", "", "", "", "", ""], "tue": ["", "", "", "", "", "", ""], "wed": ["", "", "", "", "", "", ""], "thu": ["", "", "", "", "", "", ""] }
+  },
+  "simulation": { "enabled": false, "date": "", "time": "" }
+}

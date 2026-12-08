@@ -1,0 +1,27 @@
+# حماية المشروع — نسخة آمنة مبسطة (تجنب الأخطاء 500)
+Options -Indexes
+DirectoryIndex index.html
+
+<FilesMatch "^\.ht">
+  Require all denied
+</FilesMatch>
+
+# السماح بالمانيفست والأيقونات للعامة (لازم للتثبيت)
+<Files "manifest.json">
+  Require all granted
+</Files>
+<Files "sw.js">
+  Require all granted
+</Files>
+<FilesMatch "(icon-.*\.png)$">
+  Require all granted
+</FilesMatch>
+
+# حماية لوحة التحكم بكلمة مرور (اختياري — أزِله إن لم ترده)
+# أنشئ .htpasswd من cPanel ثم أزل التعليق # وأكتب المسار المطلق
+# <FilesMatch "^(admin\.html|save-config\.php)$">
+#   AuthType Basic
+#   AuthName "لوحة التحكم"
+#   AuthUserFile /path/to/.htpasswd
+#   Require valid-user
+# </FilesMatch>

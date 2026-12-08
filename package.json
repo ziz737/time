@@ -1,0 +1,19 @@
+{
+  "name": "timetable-school",
+  "version": "1.0.0",
+  "description": "شاشة عرض توقيت الحصص — عرض فقط عبر السيرفر",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "sync": "node scripts/prepare-www.mjs && npx cap sync android",
+    "open": "npx cap open android",
+    "build:apk": "node scripts/prepare-www.mjs && npx cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  }
+}
